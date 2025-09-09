@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Earn & Reward App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <style>
+    :root { --font-family:'Nunito',sans-serif; --primary:#007aff; --bg-light:#f9f9fb; --bg-dark:#121212; --card-light:#fff; --card-dark:#1c1c1e; --text-light:#1c1c1e; --text-dark:#fff; --subtle-light:#6d6d72; --subtle-dark:#8e8e93; --border-light:#e0e0e0; --border-dark:#38383a; }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:var(--font-family)}
+    body.light-theme{background:var(--bg-light);color:var(--text-light)}
+    body.dark-theme{background:var(--bg-dark);color:var(--text-dark)}
+    #app{max-width:500px;margin:0 auto;padding-bottom:70px}
+    .profile-header{padding:20px 15px;display:flex;align-items:center;border-bottom:1px solid}
+    .profile-info{display:flex;gap:15px;align-items:center}
+    #user-photo{width:60px;height:60px;border-radius:50%;border:2px solid var(--primary);object-fit:cover}
+    .user-details h1{font-size:1.2rem;font-weight:700}
+    .user-details p{font-size:.9rem;color:var(--subtle-light)}
+    main{padding:15px}
+    .page{display:none}
+    .page.active{display:block}
+    .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px}
+    .stat-card{padding:20px;border-radius:12px;text-align:center}
+    .stat-card h3{font-size:.9rem;margin-bottom:8px;color:var(--subtle-light)}
+    .stat-card p{font-size:1.5rem;font-weight:700;color:var(--primary)}
+    .referral-section{margin-top:30px;padding:20px;border-radius:12px}
+    #referral-link{width:100%;padding:10px;text-align:center;border:1px dashed var(--primary);border-radius:8px;margin:10px 0}
+    #copy-ref-link-btn{width:100%;padding:12px;border:none;border-radius:8px;color:#fff;background:var(--primary);font-weight:600;cursor:pointer}
+    .task-container{padding:20px;border-radius:12px;text-align:center;margin-bottom:20px;background:var(--card-light)}
+    .task-icon{font-size:2.5rem;margin-bottom:10px;color:var(--primary)}
+    .action-btn{width:100%;padding:14px;border:none;border-radius:10px;font-weight:700;font-size:1rem;background:var(--primary);color:#fff;cursor:pointer}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;max-width:500px;margin:0 auto;display:flex;border-top:1px solid}
+    .nav-btn{flex:1;background:none;border:none;padding:8px;display:flex;flex-direction:column;align-items:center;color:var(--subtle-light)}
+    .nav-btn.active{color:var(--primary);font-weight:700}
+    /* Ad Modal */
+    .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);justify-content:center;align-items:center;z-index:2000}
+    .modal-content{background:#fff;padding:30px;border-radius:12px;text-align:center;max-width:300px}
+    .timer{font-size:2rem;font-weight:700;margin:20px 0;color:var(--primary)}
+    .close-btn{margin-top:15px;background:#dc3545;color:#fff;padding:8px 15px;border:none;border-radius:6px;cursor:pointer}
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="profile-header">
+    <div class="profile-info">
+      <img id="user-photo" src="" alt="User">
+      <div class="user-details">
+        <h1 id="user-name">Loading...</h1>
+        <p>Balance: ৳<span id="user-points">0</span> TK</p>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="home-page" class="page active">
+      <h2>Dashboard</h2>
+      <div class="stats-grid">
+        <div class="stat-card"><h3>Daily Ads Watched</h3><p><span id="daily-ads">0</span>/30</p></div>
+        <div class="stat-card"><h3>Total Referrals</h3><p id="referrals">0</p></div>
+      </div>
+      <div class="referral-section">
+        <h3>Refer & Earn</h3>
+        <input id="referral-link" readonly>
+        <button id="copy-ref-link-btn">Copy Referral Link</button>
+      </div>
+    </div>
+    <div id="tasks-page" class="page">
+      <h2>Tasks</h2>
+      <div class="task-container">
+        <i class="fas fa-video task-icon"></i>
+        <h3>Watch a Rewarded Ad</h3>
+        <p>Earn 0.50 TK per ad</p>
+        <button id="watch-ad-btn" class="action-btn">Watch Ad</button>
+      </div>
+    </div>
+  </main>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home-page"><i class="fas fa-home"></i>Home</button>
+    <button class="nav-btn" data-page="tasks-page"><i class="fas fa-tasks"></i>Tasks</button>
+  </nav>
+</div>
+
+<!-- Modal -->
+<div id="ad-modal" class="modal">
+  <div class="modal-content">
+    <h3>Ad Playing...</h3>
+    <div class="timer" id="ad-timer">30</div>
+    <button id="close-ad" class="close-btn">Close</button>
+  </div>
+</div>
+
+<!-- Monetad SDK -->
+<script src='//libtl.com/sdk.js' data-zone='9844016' data-sdk='show_9844016'></script>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const tg = window.Telegram.WebApp;
+let userState = {points:0, dailyAds:0, lastDate:null, userId:null};
+const DAILY_LIMIT=30, POINTS_PER_AD=0.5, REFERRAL_BONUS=3;
+
+const userPointsElem=document.getElementById('user-points');
+const watchBtn=document.getElementById('watch-ad-btn');
+const adModal=document.getElementById('ad-modal');
+const adTimerElem=document.getElementById('ad-timer');
+const closeAdBtn=document.getElementById('close-ad');
+
+function save(){localStorage.setItem('state_'+userState.userId, JSON.stringify(userState));}
+function load(id){const s=localStorage.getItem('state_'+id);if(s)userState=JSON.parse(s);}
+
+function updateUI(){
+  userPointsElem.textContent=userState.points.toFixed(2);
+  document.getElementById('daily-ads').textContent=userState.dailyAds;
+}
+
+watchBtn.addEventListener('click',()=>{
+  if(userState.dailyAds>=DAILY_LIMIT){tg.showAlert('Daily limit reached');return;}
+  startAd();
+});
+
+let timerInterval; let adTime=30; let adRunning=false;
+function startAd(){
+  adRunning=true; adTime=30; adTimerElem.textContent=adTime; adModal.style.display='flex';
+  // Monetad show ad
+  if(typeof show_9844016 === "function"){ show_9844016(); }
+  timerInterval=setInterval(()=>{
+    adTime--; adTimerElem.textContent=adTime;
+    if(adTime<=0){ clearInterval(timerInterval); completeAd(); }
+  },1000);
+}
+function completeAd(){
+  adRunning=false; adModal.style.display='none';
+  userState.points+=POINTS_PER_AD; userState.dailyAds++; save(); updateUI();
+  tg.showAlert('Ad completed! You earned '+POINTS_PER_AD+' TK');
+}
+closeAdBtn.addEventListener('click',()=>{
+  if(adRunning){
+    clearInterval(timerInterval);
+    adRunning=false;
+    adModal.style.display='none';
+    tg.showAlert('Ad skipped! No reward given.');
+  }
+});
+
+// Navigation
+const navBtns=document.querySelectorAll('.nav-btn');
+const pages=document.querySelectorAll('.page');
+navBtns.forEach(btn=>btn.addEventListener('click',()=>{
+  pages.forEach(p=>p.classList.remove('active'));
+  document.getElementById(btn.dataset.page).classList.add('active');
+  navBtns.forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}));
+
+// Init
+window.addEventListener('DOMContentLoaded',()=>{
+  tg.ready();
+  const user=tg.initDataUnsafe.user||{id:'demo'};
+  userState.userId=user.id;
+  load(user.id);
+  const today=new Date().toISOString().slice(0,10);
+  if(userState.lastDate!==today){userState.dailyAds=0; userState.lastDate=today;}
+  updateUI(); save();
+});
+</script>
+</body>
+</html>
